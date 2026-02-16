@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TTS Build Server</title>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: {} }
+        }
+        // Load dark mode preference
+        if (localStorage.getItem('darkMode') === 'true' ||
+            (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
+        }
+    </script>
+    <style>
+        .dark body { background-color: #111827; color: #f3f4f6; }
+    </style>
+</head>
+<body class="h-full bg-gray-50 dark:bg-gray-900">
+    <nav class="bg-white dark:bg-gray-800 shadow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center">
+                        <img src="https://ttsme.com/wp-content/uploads/2025/08/logo-v2.png" alt="TTS" class="h-8">
+                    </a>
+                    <div class="hidden sm:ml-8 sm:flex sm:space-x-4">
+                        <a href="/" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600">Dashboard</a>
+                        <a href="/projects" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600">Projects</a>
+                        <a href="/analytics" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600">Analytics</a>
+                        <a href="/system" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600">System</a>
+                        <a href="/security" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600">Security</a>
+                        <a href="/settings" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600">Settings</a>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <button onclick="toggleDarkMode()" class="p-2 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="sm:hidden flex space-x-2 pb-2">
+                <a href="/" class="px-2 py-1 text-xs font-medium text-gray-700 dark:text-gray-300">Dashboard</a>
+                <a href="/projects" class="px-2 py-1 text-xs font-medium text-gray-700 dark:text-gray-300">Projects</a>
+                <a href="/analytics" class="px-2 py-1 text-xs font-medium text-gray-700 dark:text-gray-300">Analytics</a>
+                <a href="/system" class="px-2 py-1 text-xs font-medium text-gray-700 dark:text-gray-300">System</a>
+                <a href="/security" class="px-2 py-1 text-xs font-medium text-gray-700 dark:text-gray-300">Security</a>
+                <a href="/settings" class="px-2 py-1 text-xs font-medium text-gray-700 dark:text-gray-300">Settings</a>
+            </div>
+        </div>
+    </nav>
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {{template "content" .}}
+    </main>
+</body>
+</html>

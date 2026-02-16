@@ -1,0 +1,60 @@
+{{define "content"}}
+<div class="space-y-6">
+    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">System Info</h1>
+
+    <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Server Information</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <span class="text-gray-500 dark:text-gray-400">Hostname:</span>
+                <span class="ml-2 text-gray-900 dark:text-white font-medium">{{.SystemInfo.Hostname}}</span>
+            </div>
+            <div>
+                <span class="text-gray-500 dark:text-gray-400">Uptime:</span>
+                <span class="ml-2 text-gray-900 dark:text-white font-medium">{{.SystemInfo.Uptime}}</span>
+            </div>
+            <div>
+                <span class="text-gray-500 dark:text-gray-400">Node.js:</span>
+                <span class="ml-2 text-gray-900 dark:text-white font-medium">{{.SystemInfo.NodeVersion}}</span>
+            </div>
+            <div>
+                <span class="text-gray-500 dark:text-gray-400">Go:</span>
+                <span class="ml-2 text-gray-900 dark:text-white font-medium">{{.SystemInfo.GoVersion}}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Java Versions</h2>
+        <div class="space-y-2">
+            {{range .SystemInfo.JavaVersions}}
+            <div class="text-sm text-gray-700 dark:text-gray-300">{{.}}</div>
+            {{end}}
+        </div>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Disk Usage</h2>
+        {{if .SystemInfo.DiskUsage}}
+        <div class="space-y-4">
+            {{range .SystemInfo.DiskUsage}}
+            <div>
+                <div class="flex justify-between mb-1">
+                    <span class="text-gray-700 dark:text-gray-300 font-medium">{{.Path}}</span>
+                    <span class="text-gray-500 text-sm">{{formatBytes .Used}} / {{formatBytes .Total}} ({{printf "%.1f" .Percent}}%)</span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                    <div class="{{if gt .Percent 90.0}}bg-red-600{{else if gt .Percent 75.0}}bg-yellow-500{{else}}bg-blue-600{{end}} h-2 rounded-full" style="width: {{printf "%.1f" .Percent}}%"></div>
+                </div>
+                <div class="flex justify-between mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    <span>Available: {{formatBytes .Available}}</span>
+                </div>
+            </div>
+            {{end}}
+        </div>
+        {{else}}
+        <div class="text-sm text-gray-500 dark:text-gray-400">No disk usage data available</div>
+        {{end}}
+    </div>
+</div>
+{{end}}

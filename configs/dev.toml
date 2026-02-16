@@ -1,0 +1,30 @@
+[server]
+host = "0.0.0.0"
+port = 8080
+data_dir = ".tmp/data"
+log_level = "debug"
+max_parallel_builds = 2
+build_timeout = "30m"
+
+[paths]
+source_root = "/tts/ttsbuild"
+output_root = "/tts/outputttsbuild"
+projects_dir = ".tmp/projects"
+log_dir = ".tmp/logs"
+
+[git]
+default_pull = true
+fetch_before_build = true
+
+[auth]
+enabled = false
+api_key = ""
+
+[rollback]
+keep_last = 5
+artifacts_dir = ""
+
+[update]
+source_dir = "/home/kannan/Projects/Office/buildserver"
+binary_path = "./bin/buildserver"
+service_name = "buildserver"

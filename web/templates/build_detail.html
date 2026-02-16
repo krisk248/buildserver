@@ -1,0 +1,110 @@
+{{define "content"}}
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Build Details</h1>
+        <div class="space-x-2">
+            {{if eq .Build.Status "running"}}
+            <form action="/builds/{{.Build.ID}}/cancel" method="post" class="inline">
+                <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700">
+                    Cancel Build
+                </button>
+            </form>
+            {{end}}
+            {{if eq .Build.Status "success"}}
+            {{if .Build.ArtifactPath}}
+            <form action="/builds/{{.Build.ID}}/rollback" method="post" class="inline" onsubmit="return confirm('Are you sure you want to rollback to this build?')">
+                <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-yellow-600 hover:bg-yellow-700">
+                    Rollback
+                </button>
+            </form>
+            {{end}}
+            {{end}}
+        </div>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+        <div id="build-status-container" data-status="{{.Build.Status}}">
+            <div id="build-status"
+                 hx-get="/partials/builds/{{.Build.ID}}/status"
+                 hx-trigger="load, every 3s [data-status='running']"
+                 hx-swap="outerHTML">
+                <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full
+                    {{if eq .Build.Status "success"}}bg-green-100 text-green-800{{else if eq .Build.Status "failed"}}bg-red-100 text-red-800{{else if eq .Build.Status "running"}}bg-yellow-100 text-yellow-800{{else}}bg-gray-100 text-gray-800{{end}}">
+                    {{.Build.Status}}
+                </span>
+            </div>
+        </div>
+        <dl class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            <div>
+                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Build ID</dt>
+                <dd class="mt-1 text-sm text-gray-900 dark:text-white font-mono">{{.Build.ID}}</dd>
+            </div>
+            <div>
+                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Project</dt>
+                <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                    <a href="/projects/{{.Build.ProjectName}}" class="text-blue-600 hover:text-blue-900">{{.Build.ProjectName}}</a>
+                </dd>
+            </div>
+            <div>
+                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Component</dt>
+                <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{.Build.ComponentName}}</dd>
+            </div>
+            <div>
+                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Branch</dt>
+                <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{.Build.Branch}}</dd>
+            </div>
+            <div>
+                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Duration</dt>
+                <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{.Build.DurationSecs}}s</dd>
+            </div>
+            <div>
+                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Git Commit</dt>
+                <dd class="mt-1 text-sm text-gray-900 dark:text-white font-mono">{{if .Build.GitCommit}}{{slice .Build.GitCommit 0 8}}{{else}}-{{end}}</dd>
+            </div>
+            <div>
+                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Triggered By</dt>
+                <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{.Build.TriggeredBy}}</dd>
+            </div>
+            <div class="md:col-span-2">
+                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Git Message</dt>
+                <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{if .Build.GitMessage}}{{.Build.GitMessage}}{{else}}-{{end}}</dd>
+            </div>
+            <div>
+                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Started At</dt>
+                <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{if not .Build.StartedAt.IsZero}}{{.Build.StartedAt.Format "2006-01-02 15:04:05"}}{{else}}-{{end}}</dd>
+            </div>
+            <div>
+                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Finished At</dt>
+                <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{if not .Build.FinishedAt.IsZero}}{{.Build.FinishedAt.Format "2006-01-02 15:04:05"}}{{else}}-{{end}}</dd>
+            </div>
+        </dl>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Build Log</h2>
+        </div>
+        <div class="p-6">
+            <div id="build-log"
+                 class="bg-gray-900 text-gray-100 p-4 rounded-lg font-mono text-sm overflow-x-auto"
+                 style="max-height: 600px; overflow-y: auto;"
+                 hx-get="/partials/builds/{{.Build.ID}}/log"
+                 hx-trigger="load, every 2s [data-status='running']"
+                 hx-swap="innerHTML">
+                <div class="text-gray-400">Loading log...</div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener('htmx:afterSwap', function(evt) {
+        if (evt.detail.target.id === 'build-status') {
+            const status = evt.detail.target.dataset.status;
+            const container = document.getElementById('build-status-container');
+            if (container) {
+                container.dataset.status = status;
+            }
+        }
+    });
+</script>
+{{end}}

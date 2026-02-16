@@ -1,0 +1,54 @@
+# Example project configuration for TTS Build Server
+# This shows the new project-based format with multiple components
+
+[project]
+name = "example-project"
+description = "Example multi-component project"
+tags = ["example", "demo"]
+
+# Backend API component (Maven/Spring Boot)
+[[components]]
+name = "Backend"
+type = "maven"
+source_dir = "/path/to/backend/source"
+output_dir = "/path/to/backend/output"
+branch = "master"
+auto_pull = true
+java_version = "17.0.9-tem"
+exploded_dir = "backend-1.0.0"
+props_file = "/path/to/application.properties"
+skip_tests = false
+clear_before_deploy = true
+
+# Frontend UI component (Angular)
+[[components]]
+name = "Frontend"
+type = "angular"
+source_dir = "/path/to/frontend/source"
+output_dir = "/path/to/frontend/output"
+branch = "master"
+auto_pull = true
+npm_install = true
+context = "/app"
+dist_folder = "frontend"
+clear_before_deploy = true
+
+# Admin UI component (Gulp)
+[[components]]
+name = "Admin UI"
+type = "gulp"
+source_dir = "/path/to/admin/source"
+output_dir = "/path/to/admin/output"
+branch = "master"
+auto_pull = true
+npm_install = true
+dist_folder = "admin"
+clear_before_deploy = true
+
+# Custom build script component
+[[components]]
+name = "Custom Build"
+type = "custom"
+command = "cd /path/to/custom && ./build.sh && cp -r dist/* /path/to/output"
+branch = "master"
+auto_pull = false

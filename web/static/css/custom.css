@@ -1,0 +1,24 @@
+/* Custom styles for TTS Build Server */
+
+/* Smooth transitions for dark mode */
+* {
+    transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+}
+
+/* Build log auto-scroll */
+#build-log {
+    scroll-behavior: smooth;
+}
+
+/* Loading spinner */
+.htmx-indicator {
+    display: none;
+}
+
+.htmx-request .htmx-indicator {
+    display: inline;
+}
+
+.htmx-request.htmx-indicator {
+    display: inline;
+}
