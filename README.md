@@ -10,7 +10,6 @@ Go-based build automation server with web UI, REST API, and multi-component proj
 - **Build Queue** - Parallel build execution with configurable concurrency
 - **Build History** - SQLite database tracking all builds
 - **Rollback** - Restore previous successful builds
-- **Self-Update** - Pull latest code, rebuild, and restart from CLI
 - **TOML Config** - Simple, readable project configuration
 - **Dark Mode** - Persistent dark/light theme toggle
 
@@ -28,6 +27,21 @@ go build -o bin/buildserver ./cmd/buildserver
 
 See [DEPLOY.md](DEPLOY.md) for full Ubuntu server deployment instructions.
 
+## Updating
+
+Tag a release to trigger GitHub Actions build:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+On the server, run the upgrade script:
+
+```bash
+sudo /opt/buildserver/src/scripts/upgrade.sh
+```
+
 ## CLI Commands
 
 ```bash
@@ -38,8 +52,6 @@ buildserver build <project> --component frontend
 buildserver list                     # List all projects
 buildserver validate                 # Validate all configs
 buildserver migrate --from /old --to /new  # Migrate .conf to .toml
-buildserver update                   # Self-update from Git
-buildserver update --check           # Check for updates
 buildserver version                  # Show version
 ```
 
@@ -125,7 +137,6 @@ internal/
   queue/                  # Build queue
   store/                  # SQLite database
   system/                 # System info (disk, uptime)
-  updater/                # Self-update logic
   web/                    # Web UI handlers
 web/
   templates/              # HTML templates

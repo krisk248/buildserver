@@ -23,8 +23,3 @@ api_key = ""
 [rollback]
 keep_last = 5
 artifacts_dir = ""
-
-[update]
-source_dir = "/home/kannan/Projects/Office/buildserver"
-binary_path = "./bin/buildserver"
-service_name = "buildserver"

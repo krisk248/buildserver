@@ -76,11 +76,6 @@ api_key = ""
 
 [rollback]
 keep_last = 5
-
-[update]
-source_dir = "/opt/buildserver/src"
-binary_path = "/usr/local/bin/buildserver"
-service_name = "buildserver"
 ```
 
 ## Step 5: Add Project Configurations
@@ -195,25 +190,22 @@ sudo ufw allow 8080/tcp
 
 ## Updating the Build Server
 
-After pushing new code to GitHub:
+### Option 1: Upgrade script (recommended)
+
+Tag a new release on your development machine:
 
 ```bash
-buildserver update -c /etc/buildserver/config.toml
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
-This will: git pull, rebuild the binary, and restart the service.
-
-To check if updates are available without applying:
+Wait for GitHub Actions to build the release, then on the server:
 
 ```bash
-buildserver update --check -c /etc/buildserver/config.toml
+/opt/buildserver/src/scripts/upgrade.sh
 ```
 
----
-
-## Quick Copy Commands (from laptop to server)
-
-If you want to manually copy the binary instead of building on the server:
+### Option 2: Manual binary copy
 
 ```bash
 # On your laptop - cross-compile for Linux AMD64

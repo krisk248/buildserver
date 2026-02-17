@@ -16,7 +16,6 @@ type ServerConfig struct {
 	Auth     AuthSettings        `toml:"auth"`
 	Groups   map[string][]string `toml:"groups"`
 	Rollback RollbackSettings    `toml:"rollback"`
-	Update   UpdateSettings      `toml:"update"`
 }
 
 type ServerSettings struct {
@@ -48,12 +47,6 @@ type AuthSettings struct {
 type RollbackSettings struct {
 	KeepLast     int    `toml:"keep_last"`
 	ArtifactsDir string `toml:"artifacts_dir"`
-}
-
-type UpdateSettings struct {
-	SourceDir   string `toml:"source_dir"`
-	BinaryPath  string `toml:"binary_path"`
-	ServiceName string `toml:"service_name"`
 }
 
 func LoadServerConfig(path string) (*ServerConfig, error) {
@@ -117,17 +110,6 @@ func (c *ServerConfig) Validate() error {
 
 	if c.Rollback.ArtifactsDir == "" {
 		c.Rollback.ArtifactsDir = filepath.Join(c.Server.DataDir, "artifacts")
-	}
-
-	if c.Update.BinaryPath == "" {
-		execPath, err := os.Executable()
-		if err == nil {
-			c.Update.BinaryPath = execPath
-		}
-	}
-
-	if c.Update.ServiceName == "" {
-		c.Update.ServiceName = "buildserver"
 	}
 
 	return nil

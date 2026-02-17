@@ -27,13 +27,3 @@ artifacts_dir = ""
 # [groups]
 # frontend = ["tts-cap", "iws", "brh-iws"]
 # backend = ["adxsip-backend", "ttscap-backend"]
-
-# Self-update settings
-# Used by `buildserver update` command to pull latest code and rebuild
-[update]
-# Path to the Git source repository (required for update command)
-source_dir = ""
-# Path where the binary should be built (defaults to current executable path)
-binary_path = ""
-# Systemd service name to restart after update (defaults to "buildserver")
-service_name = "buildserver"

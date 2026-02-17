@@ -19,7 +19,6 @@ import (
 	"buildserver/internal/migrate"
 	"buildserver/internal/queue"
 	"buildserver/internal/store"
-	"buildserver/internal/updater"
 	"buildserver/internal/web"
 
 	"github.com/fatih/color"
@@ -49,7 +48,6 @@ func main() {
 	rootCmd.AddCommand(validateCmd())
 	rootCmd.AddCommand(migrateCmd())
 	rootCmd.AddCommand(serveCmd())
-	rootCmd.AddCommand(updateCmd())
 
 	if err := rootCmd.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -409,59 +407,6 @@ func serveCmd() *cobra.Command {
 			return nil
 		},
 	}
-}
-
-func updateCmd() *cobra.Command {
-	var checkOnly bool
-
-	cmd := &cobra.Command{
-		Use:   "update",
-		Short: "Update build server from Git source",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			cfg, err := config.LoadServerConfig(configFile)
-			if err != nil {
-				return fmt.Errorf("failed to load server config: %w", err)
-			}
-
-			if cfg.Update.SourceDir == "" {
-				return fmt.Errorf("update.source_dir is not set in config")
-			}
-
-			u := updater.New(cfg.Update.SourceDir, cfg.Update.BinaryPath, cfg.Update.ServiceName)
-
-			if checkOnly {
-				hasUpdates, currentCommit, latestCommit, err := u.CheckForUpdates()
-				if err != nil {
-					logging.PrintError(fmt.Sprintf("Failed to check for updates: %v", err))
-					return err
-				}
-
-				logging.PrintHeader("Update Status")
-				logging.PrintInfo(fmt.Sprintf("Current commit: %s", currentCommit[:8]))
-				logging.PrintInfo(fmt.Sprintf("Latest commit:  %s", latestCommit[:8]))
-
-				if hasUpdates {
-					logging.PrintWarning("Updates available")
-				} else {
-					logging.PrintSuccess("Build server is up to date")
-				}
-
-				return nil
-			}
-
-			if err := u.Update(); err != nil {
-				logging.PrintError(fmt.Sprintf("Update failed: %v", err))
-				return err
-			}
-
-			logging.PrintSuccess("Build server updated successfully")
-			return nil
-		},
-	}
-
-	cmd.Flags().BoolVar(&checkOnly, "check", false, "check for updates without applying")
-
-	return cmd
 }
 
 func findProjectGroup(name string, projects map[string]*config.ProjectGroup) (*config.ProjectGroup, error) {
